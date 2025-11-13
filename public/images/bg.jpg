@@ -1,0 +1,11 @@
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background-image: url('{{ asset('https://www.foodinjapan.org/wp-content/uploads/2024/05/vecteezy_ai-generated-street-food-stalls-featuring-a-variety-of-spicy_36725044.jpg') }}');
+    background-size: cover;       /* biar full layar */
+    background-position: center;  /* fokus di tengah */
+    background-attachment: fixed; /* biar tidak ikut scroll */
+    color: white;
+    padding: 40px;
+}
+</style>
