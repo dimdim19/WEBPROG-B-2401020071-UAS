@@ -1,91 +1,114 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Streetfood;
 use Illuminate\Http\Request;
+
 
 class StreetFoodController extends Controller
 {
-    private $streetfoods = [
-        [
-            'id' => 1,
-            'name' => 'Sate Madura Pak Budi',
-            'description' => 'Sate ayam khas Madura dengan bumbu kacang kental dan lontong hangat.',
-            'image' => 'https://livetoday.id/wp-content/uploads/2024/06/resep-sate-ayam-madura.jpg',
-            'location' => 'Jl. Merdeka No.12, Denpasar',
-            'no tlp'=> '087856236072'
-        ],
-        [
-            'id' => 2,
-            'name' => 'Bakso Malang Cak Man',
-            'description' => 'Bakso urat dan bakso halus khas Malang dengan kuah gurih segar.',
-            'image' => 'https://awsimages.detik.net.id/community/media/visual/2022/04/04/bakso-malang-17_43.jpeg?w=1200',
-            'location' => 'Jl. Diponegoro No.7, Denpasar',
-            'no tlp'=> '081856236945'
-        ],
-        [
-            'id' => 3,
-            'name' => 'Nasi Goreng Kambing',
-            'description' => 'Nasi goreng kambing legendaris dengan rempah kuat dan daging empuk.',
-            'image' => 'https://images.tokopedia.net/blog-tokopedia-com/uploads/2021/06/Resep-Nasi-Goreng-Kambing-Spesial.jpg',
-            'location' => 'Jl. Gatot Subroto No.45, Denpasar',
-            'no tlp'=> '085856236054'
-        ],
-    ];
-    
-    public function menu($id)
-{
-    $streetfoods = [
-        1 => [
-            'name' => 'Sate Madura Pak Budi',
-            'menu' => [
-                ['nama' => 'Sate Ayam', 'harga' => 'Rp20.000'],
-                ['nama' => 'Sate Campur', 'harga' => 'Rp25.000'],
-                ['nama' => 'Lontong', 'harga' => 'Rp5.000']
-            ]
-        ],
-        2 => [
-            'name' => 'Bakso Malang Cak Man',
-            'menu' => [
-                ['nama' => 'Bakso Urat', 'harga' => 'Rp17.000'],
-                ['nama' => 'Bakso Halus', 'harga' => 'Rp15.000'],
-                ['nama' => 'Pangsit Goreng', 'harga' => 'Rp10.000']
-            ]
-        ],
-        3 => [
-            'name' => 'Nasi Goreng Kambing',
-            'menu' => [
-                ['nama' => 'Nasi Goreng Kambing', 'harga' => 'Rp20.000'],
-                ['nama' => 'Nasi Goreng Spesial', 'harga' => 'Rp30.000'],
-                ['nama' => 'Gulai Kambing', 'harga' => 'Rp45.000'],
-            ]
-        ]
-    ];
-
-    $streetfood = $streetfoods[$id] ?? null;
-
-    if (!$streetfood) {
-        abort(404, 'Menu tidak ditemukan');
-    }
-
-    return view('streetfood.menu', compact('streetfood'));
-}
-
-
-    public function index()
+    // halaman utama (list streetfood)
+    public function index(Request $request)
     {
-        $streetfoods = $this->streetfoods;
-        return view('streetfood.index', compact('streetfoods'));
+        $lokasi = $request->lokasi;
+
+        $streetfoods = Streetfood::when($lokasi, function ($q) use ($lokasi) {
+            $q->where('lokasi', $lokasi);
+        })->get();
+
+        return view('streetfood.index', compact('streetfoods', 'lokasi'));
     }
 
+    // detail streetfood
     public function show($id)
     {
-        $streetfood = collect($this->streetfoods)->firstWhere('id', $id);
+        $streetfood = Streetfood::find($id);
 
         if (!$streetfood) {
             abort(404, 'Tempat streetfood tidak ditemukan');
         }
 
         return view('streetfood.show', compact('streetfood'));
+    }
+
+    // menu streetfood
+    public function menu($id)
+{
+    $streetfood = Streetfood::with('menus')->find($id);
+
+    if (!$streetfood) {
+        abort(404);
+    }
+
+    return view('streetfood.menu', compact('streetfood'));
+}
+
+ public function dashboard()
+    {
+        $streetfoods = Streetfood::all();
+        return view('dashboard.index', compact('streetfoods'));
+    }
+
+    public function create()
+    {
+        $streetfoods = Streetfood::all();
+        return view('dashboard.create', compact('streetfoods'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'name' => 'required',
+            'location' => 'required',
+            'image' => 'required',
+            'description' => 'required',
+            'no_tlp' => 'nullable|string'
+        ]);
+        
+        Streetfood::create([
+            'name' => $request->name,
+            'location' => $request->location,
+            'image' => $request->image,
+            'description' => $request->description,
+            'no_tlp' => $request->no_tlp,
+        ]);
+
+        return redirect('/dashboard')->with('success', 'Tempat berhasil ditambahkan');
+    }
+
+    public function edit($id)
+    {
+        $streetfood = Streetfood::findOrFail($id);
+        return view('dashboard.edit', compact('streetfood'));
+    }
+
+    public function update(Request $request, $id)
+    {
+        $streetfood = Streetfood::findOrFail($id);
+
+        $streetfood->update([
+            'name' => $request->name,
+            'location' => $request->location,
+            'image' => $request->image,
+            'description' => $request->description,
+            'no_tlp' => $request->no_tlp,
+        ]);
+
+        return redirect('/dashboard');
+    }
+
+    public function destroy($id)
+    {
+        $streetfood = Streetfood::findOrFail($id);
+        $streetfood->delete();
+
+        return redirect('/dashboard')->with('success', 'Data berhasil dihapus');
+    }
+
+    public function byLocation($location)
+    {
+        $streetfoods = Streetfood::where('location', $location)->get();
+
+        return view('streetfood.location', compact('streetfoods', 'location'));
     }
 }

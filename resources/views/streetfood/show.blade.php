@@ -18,7 +18,7 @@
         <h1>{{ $streetfood['name'] }}</h1>
         <p>{{ $streetfood['description'] }}</p>
         <p><strong>Lokasi:</strong> {{ $streetfood['location'] }}</p>
-        <p><strong>No Tlp:</strong> {{ $streetfood['no tlp'] }}</p>
+        <p><strong>No Tlp:</strong> {{ $streetfood['no_tlp'] }}</p>
         <a href="/">← Kembali ke daftar</a>
          <a href="{{ url('/streetfood/' . request()->route('id') . '/menu') }}" 
    style="display:inline-block; padding:10px 20px; background:#007bff; color:white; border-radius:8px; text-decoration:none;">
